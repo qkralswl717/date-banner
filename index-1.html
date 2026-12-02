@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>이벤트 기간</title>
+<style>
+  @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+  * { margin: 0; box-sizing: border-box; }
+  body { background: #fcfcfc; font-family: Pretendard, "Noto Sans CJK KR", sans-serif; }
+  .banner { width: 860px; padding: 26px 58px 61px 39px; }
+  .event-box {
+    height: 240px; background: #1a1a1a; border-radius: 17px; color: white;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+  }
+  .event-label { font-size: 44px; line-height: 1.2; font-weight: 300; margin-bottom: 18px; }
+  .event-date { font-size: 58px; line-height: 1.2; font-weight: 600; white-space: pre; }
+  @keyframes blink { 0%, 17%, 100% { opacity: 1; } 8% { opacity: 0; } }
+  .blink { animation: blink 6s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .blink { animation: none; } }
+</style>
+</head>
+<body>
+  <div class="banner">
+    <div class="event-box">
+      <div class="event-label">- 이벤트 기간 -</div>
+      <div class="event-date blink" id="eventDate"></div>
+    </div>
+  </div>
+  <script>
+    const seoul = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric'
+    });
+    const parts = Object.fromEntries(seoul.formatToParts(new Date()).map(({ type, value }) => [type, value]));
+    const today = new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day));
+    const start = new Date(today);
+    start.setUTCDate(today.getUTCDate() - 7);
+    const format = date => `${date.getUTCMonth() + 1}월 ${date.getUTCDate()}일`;
+    document.getElementById('eventDate').textContent = `${format(start)}  ~  ${format(today)}`;
+  </script>
+</body>
+</html>
