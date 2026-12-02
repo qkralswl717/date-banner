@@ -33,7 +33,11 @@ jobs:
       - name: Install dependencies
         run: npm install --no-save --no-package-lock puppeteer gif-encoder-2 pngjs
       - name: Generate GIF
-        run: node generate-gifs.js
+        run: |
+          if ! curl --fail --silent --show-error --max-time 20 --output /dev/null https://qkralswl717.github.io/date-banner/index-1.html; then
+            rm -f index-1.gif
+          fi
+          node generate-gifs.js
       - name: Commit and push GIF
         run: |
           git config user.name "github-actions[bot]"
@@ -47,8 +51,12 @@ jobs:
         run: |
           mkdir _site
           cp index-1.html index-1.gif _site/
-      - uses: actions/upload-pages-artifact@v3
+          tar --format=posix -C _site -cf artifact.tar .
+      - uses: actions/upload-artifact@v4
         with:
-          path: _site
+          name: github-pages
+          path: artifact.tar
+          retention-days: 1
+          if-no-files-found: error
       - id: deployment
         uses: actions/deploy-pages@v4
