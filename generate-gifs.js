@@ -17,12 +17,13 @@ async function generateGif() {
     const page = await browser.newPage();
     await page.emulateTimezone('Asia/Seoul');
     await page.setViewport({ width, height: 400, deviceScaleFactor: 1 });
-    // The first run creates the GIF before the site has been published.
-    const source = fs.existsSync(output)
-      ? url
-      : pathToFileURL(path.join(__dirname, 'index-1.html')).href;
-    const response = await page.goto(source, { waitUntil: 'networkidle0', timeout: 60000 });
-    if (!response?.ok()) throw new Error(`Banner unavailable (HTTP ${response?.status()}): ${source}`);
+    const localHtml = path.join(__dirname, 'index-1.html');
+    const navigation = { waitUntil: 'networkidle0', timeout: 60000 };
+    const published = await page.goto(url, navigation).catch(() => null);
+    // A self-contained local copy lets the same run publish design changes.
+    if (!published?.ok() || (await published.text()) !== fs.readFileSync(localHtml, 'utf8')) {
+      await page.goto(pathToFileURL(localHtml).href, navigation);
+    }
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     const banner = await page.waitForSelector('.banner');
     const bounds = await banner.boundingBox();
